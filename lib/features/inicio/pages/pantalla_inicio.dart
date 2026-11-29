@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/destinos_repository.dart';
 import '../../../shared/widgets/widget_imagen_destino.dart';
 import '../../acerca_de/pages/pantalla_acerca_de.dart';
+import '../../administracion/pages/pantalla_administracion_destinos.dart';
 import '../../categorias/pages/pantalla_categorias.dart';
 import '../../catalogo/pages/pantalla_catalogo.dart';
 import '../../favoritos/pages/pantalla_favoritos.dart';
@@ -40,7 +41,10 @@ class PantallaInicio extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Ver favoritos',
-            onPressed: () => _abrirPantalla(context, const PantallaFavoritos()),
+            onPressed: () => _abrirPantalla(
+              context,
+              PantallaFavoritos(repository: repository),
+            ),
             icon: const Icon(Icons.favorite_border),
           ),
           const SizedBox(width: 4),
@@ -82,8 +86,10 @@ class PantallaInicio extends StatelessWidget {
                     icono: Icons.category_outlined,
                     titulo: 'Categorías',
                     color: colores.tertiary,
-                    onTap: () =>
-                        _abrirPantalla(context, const PantallaCategorias()),
+                    onTap: () => _abrirPantalla(
+                      context,
+                      PantallaCategorias(repository: repository),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -99,6 +105,17 @@ class PantallaInicio extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            _AccesoInicio(
+              icono: Icons.edit_location_alt_outlined,
+              titulo: 'Administrar destinos',
+              detalle: 'Agregar, editar o eliminar lugares del catálogo',
+              color: AppTheme.terracota,
+              onTap: () => _abrirPantalla(
+                context,
+                PantallaAdministracionDestinos(repository: repository),
+              ),
             ),
             const SizedBox(height: 12),
             _AccesoInicio(
@@ -130,8 +147,7 @@ class _Portada extends StatelessWidget {
         children: [
           SizedBox.expand(
             child: WidgetImagenDestino(
-              ruta:
-                  'https://traveltooaxaca.com/wp-content/uploads/2022/06/hierve-el-agua-FEAURED.jpg',
+              ruta: 'https://traveltooaxaca.com/wp-content/uploads/2022/06/hierve-el-agua-FEAURED.jpg',
               proporcion: null,
               radioBorde: 0,
             ),

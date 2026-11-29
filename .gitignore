@@ -33,6 +33,12 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# FastAPI backend
+/backend/.venv/
+/backend/.env
+__pycache__/
+*.py[cod]
+
 # Symbolication related
 app.*.symbols
 
