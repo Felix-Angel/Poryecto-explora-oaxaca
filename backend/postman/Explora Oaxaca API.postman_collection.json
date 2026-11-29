@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "Explora Oaxaca API",
+    "description": "Solicitudes manuales para comprobar los endpoints de Explora Oaxaca.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Comprobar API y MySQL",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8000/api/v1/health"
+      }
+    },
+    {
+      "name": "2. Obtener destinos",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8000/api/v1/destinos"
+      }
+    },
+    {
+      "name": "3. Obtener detalle de Hierve el Agua",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8000/api/v1/destinos/hierve-el-agua"
+      }
+    },
+    {
+      "name": "4. Buscar destinos por texto",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8000/api/v1/destinos?buscar=monte"
+      }
+    },
+    {
+      "name": "5. Filtrar por categoría arqueológica",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8000/api/v1/destinos?categoria=Zona%20arqueol%C3%B3gica"
+      }
+    },
+    {
+      "name": "6. Listar categorías",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8000/api/v1/categorias"
+      }
+    },
+    {
+      "name": "7. Agregar destino temporal",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"postman-prueba-destino\",\n  \"nombre\": \"Destino temporal Postman\",\n  \"municipio\": \"Oaxaca de Juárez\",\n  \"ubicacion\": \"Oaxaca\",\n  \"categoria\": \"Prueba\",\n  \"descripcion\": \"Registro temporal para comprobar la API.\",\n  \"historia\": \"\",\n  \"actividades\": [\"Actividad de prueba\"],\n  \"recomendaciones\": [\"Recomendación de prueba\"],\n  \"imagen\": \"assets/images/hierve_el_agua.jpg\"\n}"
+        },
+        "url": "http://127.0.0.1:8000/api/v1/destinos"
+      }
+    },
+    {
+      "name": "8. Editar destino temporal",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Destino temporal Postman actualizado\",\n  \"municipio\": \"Oaxaca de Juárez\",\n  \"ubicacion\": \"Oaxaca\",\n  \"categoria\": \"Prueba\",\n  \"descripcion\": \"El destino fue actualizado desde Postman.\",\n  \"historia\": \"\",\n  \"actividades\": [\"Actividad actualizada\"],\n  \"recomendaciones\": [\"Recomendación actualizada\"],\n  \"imagen\": \"assets/images/hierve_el_agua.jpg\"\n}"
+        },
+        "url": "http://127.0.0.1:8000/api/v1/destinos/postman-prueba-destino"
+      }
+    },
+    {
+      "name": "9. Agregar reseña temporal",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Visitante de prueba\",\n  \"comentario\": \"Reseña temporal creada desde Postman.\",\n  \"calificacion\": 5\n}"
+        },
+        "url": "http://127.0.0.1:8000/api/v1/destinos/postman-prueba-destino/resenas"
+      }
+    },
+    {
+      "name": "10. Consultar reseñas del destino temporal",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8000/api/v1/destinos/postman-prueba-destino/resenas"
+      }
+    },
+    {
+      "name": "11. Eliminar destino temporal y reseña",
+      "request": {
+        "method": "DELETE",
+        "url": "http://127.0.0.1:8000/api/v1/destinos/postman-prueba-destino"
+      }
+    },
+    {
+      "name": "12. Confirmar eliminación",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8000/api/v1/destinos/postman-prueba-destino"
+      }
+    }
+  ]
+}

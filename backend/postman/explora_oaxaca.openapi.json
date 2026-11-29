@@ -1,0 +1,765 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Explora Oaxaca API",
+    "description": "API local para consultar y administrar destinos turísticos de Oaxaca y sus reseñas.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/destinos": {
+      "get": {
+        "tags": [
+          "Destinos"
+        ],
+        "summary": "Listar Destinos",
+        "operationId": "listar_destinos_api_v1_destinos_get",
+        "parameters": [
+          {
+            "name": "buscar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Buscar"
+            }
+          },
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Categoria"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DestinoRespuesta"
+                  },
+                  "title": "Response Listar Destinos Api V1 Destinos Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Destinos"
+        ],
+        "summary": "Crear Destino",
+        "operationId": "crear_destino_api_v1_destinos_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DestinoCrear"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinoRespuesta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/categorias": {
+      "get": {
+        "tags": [
+          "Destinos"
+        ],
+        "summary": "Listar Categorias",
+        "operationId": "listar_categorias_api_v1_categorias_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaRespuesta"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Categorias Api V1 Categorias Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/destinos/{destino_id}": {
+      "get": {
+        "tags": [
+          "Destinos"
+        ],
+        "summary": "Obtener Destino",
+        "operationId": "obtener_destino_api_v1_destinos__destino_id__get",
+        "parameters": [
+          {
+            "name": "destino_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Destino Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinoRespuesta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Destinos"
+        ],
+        "summary": "Actualizar Destino",
+        "operationId": "actualizar_destino_api_v1_destinos__destino_id__put",
+        "parameters": [
+          {
+            "name": "destino_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Destino Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DestinoActualizar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinoRespuesta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Destinos"
+        ],
+        "summary": "Eliminar Destino",
+        "operationId": "eliminar_destino_api_v1_destinos__destino_id__delete",
+        "parameters": [
+          {
+            "name": "destino_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Destino Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/destinos/{destino_id}/resenas": {
+      "get": {
+        "tags": [
+          "Reseñas"
+        ],
+        "summary": "Listar Resenas",
+        "operationId": "listar_resenas_api_v1_destinos__destino_id__resenas_get",
+        "parameters": [
+          {
+            "name": "destino_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Destino Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResenaRespuesta"
+                  },
+                  "title": "Response Listar Resenas Api V1 Destinos  Destino Id  Resenas Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Reseñas"
+        ],
+        "summary": "Crear Resena",
+        "operationId": "crear_resena_api_v1_destinos__destino_id__resenas_post",
+        "parameters": [
+          {
+            "name": "destino_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Destino Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResenaCrear"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResenaRespuesta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Estado"
+        ],
+        "summary": "Health Check",
+        "operationId": "health_check_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Check Api V1 Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CategoriaRespuesta": {
+        "properties": {
+          "categoria": {
+            "type": "string",
+            "title": "Categoria"
+          },
+          "cantidad_destinos": {
+            "type": "integer",
+            "title": "Cantidad Destinos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "categoria",
+          "cantidad_destinos"
+        ],
+        "title": "CategoriaRespuesta"
+      },
+      "DestinoActualizar": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "municipio": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Municipio"
+          },
+          "ubicacion": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Ubicacion"
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Categoria"
+          },
+          "descripcion": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Descripcion"
+          },
+          "historia": {
+            "type": "string",
+            "title": "Historia",
+            "default": ""
+          },
+          "actividades": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actividades"
+          },
+          "recomendaciones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recomendaciones"
+          },
+          "imagen": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Imagen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "municipio",
+          "ubicacion",
+          "categoria",
+          "descripcion",
+          "imagen"
+        ],
+        "title": "DestinoActualizar"
+      },
+      "DestinoCrear": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "municipio": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Municipio"
+          },
+          "ubicacion": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Ubicacion"
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Categoria"
+          },
+          "descripcion": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Descripcion"
+          },
+          "historia": {
+            "type": "string",
+            "title": "Historia",
+            "default": ""
+          },
+          "actividades": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actividades"
+          },
+          "recomendaciones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recomendaciones"
+          },
+          "imagen": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Imagen"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "municipio",
+          "ubicacion",
+          "categoria",
+          "descripcion",
+          "imagen"
+        ],
+        "title": "DestinoCrear"
+      },
+      "DestinoRespuesta": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "municipio": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Municipio"
+          },
+          "ubicacion": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Ubicacion"
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Categoria"
+          },
+          "descripcion": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Descripcion"
+          },
+          "historia": {
+            "type": "string",
+            "title": "Historia",
+            "default": ""
+          },
+          "actividades": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actividades"
+          },
+          "recomendaciones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recomendaciones"
+          },
+          "imagen": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Imagen"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "municipio",
+          "ubicacion",
+          "categoria",
+          "descripcion",
+          "imagen",
+          "id"
+        ],
+        "title": "DestinoRespuesta"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ResenaCrear": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "comentario": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Comentario"
+          },
+          "calificacion": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Calificacion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "comentario",
+          "calificacion"
+        ],
+        "title": "ResenaCrear"
+      },
+      "ResenaRespuesta": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "comentario": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Comentario"
+          },
+          "calificacion": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Calificacion"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "destino_id": {
+            "type": "string",
+            "title": "Destino Id"
+          },
+          "creada_en": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Creada En"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "comentario",
+          "calificacion",
+          "id",
+          "destino_id",
+          "creada_en"
+        ],
+        "title": "ResenaRespuesta"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000"
+    }
+  ]
+}

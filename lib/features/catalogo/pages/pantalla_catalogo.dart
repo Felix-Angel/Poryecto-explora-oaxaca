@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../data/destinos_repository.dart';
@@ -26,6 +28,7 @@ class PantallaCatalogo extends StatefulWidget {
 class _PantallaCatalogoState extends State<PantallaCatalogo> {
   late Future<List<Destino>> _destinos;
   String _busqueda = '';
+  Timer? _temporizadorBusqueda;
 
   @override
   void initState() {
@@ -41,7 +44,9 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
         IconButton(
           tooltip: 'Ver favoritos',
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const PantallaFavoritos()),
+            MaterialPageRoute<void>(
+              builder: (_) => PantallaFavoritos(repository: widget.repository),
+            ),
           ),
           icon: const Icon(Icons.favorite_border),
         ),
@@ -62,7 +67,21 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: CampoBusqueda(
               texto: _busqueda,
-              onChanged: (texto) => setState(() => _busqueda = texto),
+              onChanged: (texto) {
+                setState(() => _busqueda = texto);
+                _temporizadorBusqueda?.cancel();
+                _temporizadorBusqueda = Timer(
+                  const Duration(milliseconds: 350),
+                  () {
+                    if (!mounted) return;
+                    setState(() {
+                      _destinos = texto.trim().isEmpty
+                          ? widget.repository.cargarDestinos()
+                          : widget.repository.buscarDestinos(texto);
+                    });
+                  },
+                );
+              },
             ),
           ),
           Expanded(
@@ -75,20 +94,36 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
                     return const EstadoCarga();
                   }
                   if (snapshot.hasError) {
-                    return EstadoVacio(
-                      icono: Icons.error_outline,
-                      mensaje: snapshot.error is DestinosCargaException
-                          ? (snapshot.error! as DestinosCargaException).mensaje
-                          : 'No se pudieron cargar los destinos. Intenta nuevamente.',
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            EstadoVacio(
+                              icono: Icons.error_outline,
+                              mensaje: snapshot.error is DestinosCargaException
+                                  ? (snapshot.error! as DestinosCargaException)
+                                        .mensaje
+                                  : 'No se pudieron cargar los destinos.',
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: () => setState(() {
+                                _destinos = _busqueda.trim().isEmpty
+                                    ? widget.repository.cargarDestinos()
+                                    : widget.repository.buscarDestinos(
+                                        _busqueda,
+                                      );
+                              }),
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('Reintentar'),
+                            ),
+                          ],
+                        ),
+                      ),
                     );
                   }
-                  final consulta = _busqueda.trim().toLowerCase();
-                  final destinos = snapshot.data!
-                      .where(
-                        (destino) =>
-                            destino.nombre.toLowerCase().contains(consulta),
-                      )
-                      .toList();
+                  final destinos = snapshot.data ?? <Destino>[];
                   if (destinos.isEmpty) {
                     return const EstadoVacio(
                       mensaje: 'No encontramos destinos con esa búsqueda.',
@@ -134,8 +169,10 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
                                   FavoritosStore.instancia.alternar(destino.id),
                               onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      PantallaDetalleDestino(destino: destino),
+                                  builder: (_) => PantallaDetalleDestino(
+                                    destino: destino,
+                                    repository: widget.repository,
+                                  ),
                                 ),
                               ),
                             );
@@ -152,4 +189,10 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
       ),
     ),
   );
+
+  @override
+  void dispose() {
+    _temporizadorBusqueda?.cancel();
+    super.dispose();
+  }
 }

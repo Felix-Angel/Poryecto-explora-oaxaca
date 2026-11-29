@@ -50,94 +50,91 @@ class _PantallaFavoritosState extends State<PantallaFavoritos> {
           Expanded(
             child: ValueListenableBuilder<Set<String>>(
               valueListenable: _favoritos.ids,
-              builder: (context, idsFavoritos, _) =>
-                  FutureBuilder<List<Destino>>(
-                    future: _destinos,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState != ConnectionState.done) {
-                        return const EstadoCarga(
-                          mensaje: 'Cargando favoritos...',
-                        );
-                      }
-                      if (snapshot.hasError) {
-                        final error = snapshot.error;
-                        return EstadoVacio(
-                          titulo: 'No se pudieron cargar',
-                          mensaje: error is DestinosCargaException
-                              ? error.mensaje
-                              : 'Intenta volver a abrir esta pantalla.',
-                          icono: Icons.error_outline,
-                        );
-                      }
+              builder: (context, idsFavoritos, _) => FutureBuilder<List<Destino>>(
+                future: _destinos,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const EstadoCarga(mensaje: 'Cargando favoritos...');
+                  }
+                  if (snapshot.hasError) {
+                    final error = snapshot.error;
+                    return EstadoVacio(
+                      titulo: 'No se pudieron cargar',
+                      mensaje: error is DestinosCargaException
+                          ? error.mensaje
+                          : 'Intenta volver a abrir esta pantalla.',
+                      icono: Icons.error_outline,
+                    );
+                  }
 
-                      final destinos = snapshot.data ?? <Destino>[];
-                      final favoritos = destinos
-                          .where((destino) => idsFavoritos.contains(destino.id))
-                          .toList(growable: false);
-                      if (favoritos.isEmpty) {
-                        return const EstadoVacio(
-                          titulo: 'Aún no tienes favoritos',
-                          mensaje: 'Marca el corazón de un destino para guardarlo aquí.',
-                          icono: Icons.favorite_border,
-                        );
-                      }
+                  final destinos = snapshot.data ?? <Destino>[];
+                  final favoritos = destinos
+                      .where((destino) => idsFavoritos.contains(destino.id))
+                      .toList(growable: false);
+                  if (favoritos.isEmpty) {
+                    return const EstadoVacio(
+                      titulo: 'Aún no tienes favoritos',
+                      mensaje:
+                          'Marca el corazón de un destino para guardarlo aquí.',
+                      icono: Icons.favorite_border,
+                    );
+                  }
 
-                      return Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 2),
-                            child: Row(
-                              children: [
-                                Icon(Icons.favorite,
-                                    size: 18,
+                  return Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 2),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.favorite,
+                              size: 18,
+                              color: Theme.of(context).colorScheme.secondary,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${favoritos.length} '
+                              '${favoritos.length == 1 ? 'lugar guardado' : 'lugares guardados'}',
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(
                                     color: Theme.of(context)
                                         .colorScheme
-                                        .secondary),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '${favoritos.length} '
-                                  '${favoritos.length == 1 ? 'lugar guardado' : 'lugares guardados'}',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelLarge
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                      ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Expanded(
-                            child: ListView.separated(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: favoritos.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 16),
-                              itemBuilder: (context, index) {
-                                final destino = favoritos[index];
-                                return TarjetaDestino(
-                                  destino: destino,
-                                  esFavorito: true,
-                                  onAlternarFavorito: () =>
-                                      _favoritos.alternar(destino.id),
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => PantallaDetalleDestino(
-                                        destino: destino,
-                                        favoritos: _favoritos,
-                                      ),
-                                    ),
+                                        .onSurfaceVariant,
                                   ),
-                                );
-                              },
                             ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView.separated(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: favoritos.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 16),
+                          itemBuilder: (context, index) {
+                            final destino = favoritos[index];
+                            return TarjetaDestino(
+                              destino: destino,
+                              esFavorito: true,
+                              onAlternarFavorito: () =>
+                                  _favoritos.alternar(destino.id),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => PantallaDetalleDestino(
+                                    destino: destino,
+                                    favoritos: _favoritos,
+                                    repository: widget.repository,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ],

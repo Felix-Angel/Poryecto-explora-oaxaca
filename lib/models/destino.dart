@@ -51,4 +51,17 @@ class Destino {
       imagen: requiredString('imagen'),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'nombre': nombre,
+    'municipio': municipio,
+    'ubicacion': ubicacion,
+    'categoria': categoria,
+    'descripcion': descripcion,
+    'historia': historia,
+    'actividades': actividades,
+    'recomendaciones': recomendaciones,
+    'imagen': imagen,
+  };
 }

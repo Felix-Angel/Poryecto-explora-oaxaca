@@ -15,7 +15,7 @@ class TarjetaCategoria extends StatelessWidget {
   final String nombre;
   final int cantidadDestinos;
   final IconData icono;
-  final String imagen;
+  final String? imagen;
   final VoidCallback onTap;
 
   @override
@@ -38,13 +38,23 @@ class TarjetaCategoria extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      WidgetImagenDestino(
-                        ruta: imagen,
-                        ancho: 78,
-                        altura: 78,
-                        proporcion: null,
-                        radioBorde: 15,
-                      ),
+                      if (imagen != null)
+                        WidgetImagenDestino(
+                          ruta: imagen!,
+                          ancho: 78,
+                          altura: 78,
+                          proporcion: null,
+                          radioBorde: 15,
+                        )
+                      else
+                        ColoredBox(
+                          color: colores.secondaryContainer,
+                          child: Icon(
+                            icono,
+                            color: colores.onSecondaryContainer,
+                            size: 34,
+                          ),
+                        ),
                       Align(
                         alignment: Alignment.bottomRight,
                         child: Container(
@@ -72,18 +82,17 @@ class TarjetaCategoria extends StatelessWidget {
                   children: [
                     Text(
                       nombre,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '$cantidadDestinos '
                       '${cantidadDestinos == 1 ? 'destino' : 'destinos'}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colores.onSurfaceVariant,
-                            fontWeight: FontWeight.w500,
-                          ),
+                        color: colores.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),
