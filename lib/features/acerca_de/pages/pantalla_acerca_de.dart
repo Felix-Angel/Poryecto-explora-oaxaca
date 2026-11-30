@@ -12,63 +12,62 @@ class PantallaAcercaDe extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Acerca de Explora Oaxaca'),
+        title: const Text('Acerca de'),
         actions: [
           IconButton(
             tooltip: 'Ver favoritos',
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const PantallaFavoritos(),
-              ),
+              MaterialPageRoute<void>(builder: (_) => const PantallaFavoritos()),
             ),
-            icon: const Icon(Icons.favorite_border),
+            icon: const Icon(Icons.favorite_border_rounded),
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(28),
               child: SizedBox(
-                height: 190,
+                height: 220,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    const SizedBox.expand(
-                      child: WidgetImagenDestino(
-                        ruta:
-                            'https://tzmedia.b-cdn.net/media/images/mx/place/max/afb48af5594be5bbbea7ec17c9746b3a.jpg?1582270511',
-                        proporcion: null,
-                        radioBorde: 0,
-                      ),
+                    const WidgetImagenDestino(
+                      ruta: 'https://tzmedia.b-cdn.net/media/images/mx/place/max/afb48af5594be5bbbea7ec17c9746b3a.jpg?1582270511',
+                      proporcion: null,
+                      radioBorde: 0,
                     ),
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0x11000000), Color(0xC9000000)],
+                          colors: [Color(0x05000000), Color(0xB3000000)],
                         ),
                       ),
                     ),
                     Positioned(
-                      left: 18,
-                      bottom: 16,
-                      child: Row(
+                      left: 20,
+                      bottom: 20,
+                      right: 20,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.explore,
-                              color: Colors.white, size: 21),
-                          const SizedBox(width: 8),
                           Text(
-                            'Cultura que inspira',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
+                            'Explora Oaxaca',
+                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                   color: Colors.white,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Cultura, historia y naturaleza en un solo lugar.',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.9),
                                 ),
                           ),
                         ],
@@ -78,40 +77,32 @@ class PantallaAcercaDe extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 24),
             const WidgetEncabezadoSeccion(
-              titulo: 'Explora Oaxaca',
-              subtitulo: 'Una aplicación para descubrir destinos turísticos de Oaxaca.',
+              titulo: 'Sobre el proyecto',
+              subtitulo: 'Una aplicación para descubrir destinos turísticos de Oaxaca de forma clara y visual.',
               icono: Icons.explore_outlined,
             ),
-            const SizedBox(height: 24),
-            ElementoInformacion(
+            const SizedBox(height: 20),
+            const ElementoInformacion(
               titulo: 'Objetivo',
-              descripcion:
-                  'Facilitar la exploración de destinos turísticos de '
-                  'Oaxaca mediante información organizada y accesible.',
+              descripcion: 'Facilitar la exploración de destinos turísticos de Oaxaca mediante información organizada y accesible.',
               icono: Icons.flag_outlined,
             ),
-            ElementoInformacion(
-              titulo: '¿Qué puedes encontrar?',
-              descripcion:
-                  'Un catálogo de destinos, sus municipios, categorías '
-                  'y la información disponible de cada lugar.',
+            const ElementoInformacion(
+              titulo: 'Qué puedes encontrar',
+              descripcion: 'Un catálogo de destinos con municipio, categoría, descripción, historia, actividades y recomendaciones.',
               icono: Icons.place_outlined,
             ),
-            ElementoInformacion(
+            const ElementoInformacion(
               titulo: 'Exploración por categorías',
-              descripcion:
-                  'Consultar los destinos agrupados según la categoría '
-                  'registrada en el catálogo.',
-              icono: Icons.category_outlined,
+              descripcion: 'Consulta los destinos agrupados por tipo de lugar para descubrir nuevas opciones fácilmente.',
+              icono: Icons.grid_view_outlined,
             ),
-            ElementoInformacion(
+            const ElementoInformacion(
               titulo: 'Información del proyecto',
-              descripcion:
-                  'La información que se muestra depende de los datos '
-                  'registrados en el catálogo de la aplicación.',
-              icono: Icons.info_outline,
+              descripcion: 'El contenido mostrado depende de los datos registrados en el catálogo y la base de datos de la aplicación.',
+              icono: Icons.info_outline_rounded,
             ),
           ],
         ),

@@ -8,23 +8,28 @@ class EtiquetaCategoria extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
-    return Chip(
-      avatar: Icon(
-        Icons.local_offer_outlined,
-        size: 15,
-        color: colores.secondary,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: colores.primaryContainer.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: colores.primary.withValues(alpha: 0.08)),
       ),
-      label: Text(
-        categoria,
-        style: TextStyle(
-        color: colores.onSecondaryContainer,
-          fontWeight: FontWeight.w600,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.local_offer_outlined, size: 14, color: colores.primary),
+          const SizedBox(width: 6),
+          Text(
+            categoria,
+            style: TextStyle(
+              color: colores.primary,
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+            ),
+          ),
+        ],
       ),
-      visualDensity: VisualDensity.compact,
-      backgroundColor: colores.secondaryContainer,
-      side: BorderSide.none,
-      padding: const EdgeInsets.symmetric(horizontal: 5),
     );
   }
 }

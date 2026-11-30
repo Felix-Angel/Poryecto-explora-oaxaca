@@ -3,15 +3,14 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/destinos_repository.dart';
 import '../../../models/destino.dart';
-import '../../../shared/widgets/boton_navegacion.dart';
 import '../../../shared/widgets/widget_imagen_destino.dart';
-import '../../catalogo/widgets/estado_carga.dart';
-import '../../catalogo/widgets/estado_vacio.dart';
 import '../../favoritos/favoritos_store.dart';
 import '../../favoritos/pages/pantalla_favoritos.dart';
 import '../../resenas/models/resena.dart';
 import '../../resenas/pages/pantalla_resenas_destino.dart';
 import '../../resenas/resenas_repository.dart';
+import '../widgets/estado_carga.dart';
+import '../widgets/estado_vacio.dart';
 import '../widgets/etiqueta_categoria.dart';
 
 class PantallaDetalleDestino extends StatefulWidget {
@@ -57,23 +56,18 @@ class _PantallaDetalleDestinoState extends State<PantallaDetalleDestino> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        leading: IconButton(
-          tooltip: 'Regresar',
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
         actions: [
           ValueListenableBuilder<Set<String>>(
             valueListenable: store.ids,
             builder: (context, ids, _) {
               final esFavorito = ids.contains(widget.destino.id);
               return IconButton(
-                color: AppTheme.bugambilia,
-                tooltip: esFavorito
-                    ? 'Quitar de favoritos'
-                    : 'Agregar a favoritos',
+                tooltip: esFavorito ? 'Quitar de favoritos' : 'Agregar a favoritos',
                 onPressed: () => store.alternar(widget.destino.id),
-                icon: Icon(esFavorito ? Icons.favorite : Icons.favorite_border),
+                icon: Icon(
+                  esFavorito ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  color: esFavorito ? AppTheme.bugambilia : null,
+                ),
               );
             },
           ),
@@ -87,8 +81,9 @@ class _PantallaDetalleDestinoState extends State<PantallaDetalleDestino> {
                 ),
               ),
             ),
-            icon: const Icon(Icons.bookmark_border),
+            icon: const Icon(Icons.bookmark_border_rounded),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: FutureBuilder<Destino>(
@@ -107,11 +102,12 @@ class _PantallaDetalleDestinoState extends State<PantallaDetalleDestino> {
                     const EstadoVacio(
                       titulo: 'No se pudo cargar el destino',
                       mensaje: 'Comprueba la conexión con la API e intenta nuevamente.',
-                      icono: Icons.error_outline,
+                      icono: Icons.cloud_off_outlined,
                     ),
+                    const SizedBox(height: 8),
                     OutlinedButton.icon(
                       onPressed: () => setState(_cargar),
-                      icon: const Icon(Icons.refresh),
+                      icon: const Icon(Icons.refresh_rounded),
                       label: const Text('Reintentar'),
                     ),
                   ],
@@ -125,42 +121,141 @@ class _PantallaDetalleDestinoState extends State<PantallaDetalleDestino> {
     );
   }
 
-  Widget _contenido(BuildContext context, Destino destino) => ListView(
-    padding: const EdgeInsets.all(16),
-    children: [
-      Stack(
+  Widget _contenido(BuildContext context, Destino destino) {
+    final colores = Theme.of(context).colorScheme;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      children: [
+        _HeroDetalle(destino: destino),
+        const SizedBox(height: 24),
+        EtiquetaCategoria(categoria: destino.categoria),
+        const SizedBox(height: 14),
+        Text(
+          destino.nombre,
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+              ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Icon(Icons.location_on_outlined, size: 18, color: colores.primary),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                '${destino.municipio}, ${destino.ubicacion}',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colores.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                    ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 28),
+        _DetalleSeccion(
+          titulo: 'Descripción',
+          contenido: destino.descripcion,
+          icono: Icons.notes_rounded,
+        ),
+        if (destino.historia.trim().isNotEmpty)
+          _DetalleSeccion(
+            titulo: 'Historia e importancia cultural',
+            contenido: destino.historia,
+            icono: Icons.account_balance_outlined,
+          ),
+        if (destino.actividades.isNotEmpty)
+          _DetalleLista(
+            titulo: 'Actividades',
+            elementos: destino.actividades,
+            icono: Icons.local_activity_outlined,
+          ),
+        if (destino.recomendaciones.isNotEmpty)
+          _DetalleLista(
+            titulo: 'Recomendaciones',
+            elementos: destino.recomendaciones,
+            icono: Icons.tips_and_updates_outlined,
+          ),
+        const SizedBox(height: 24),
+        Text(
+          'Opiniones',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 12),
+        _TarjetaResenas(
+          resenas: _resenas,
+          onTap: () async {
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PantallaResenasDestino(
+                  destino: destino,
+                  repository: widget.resenasRepository,
+                ),
+              ),
+            );
+            if (mounted) setState(() => _resenas = widget.resenasRepository.cargarResenas(destino.id));
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _HeroDetalle extends StatelessWidget {
+  const _HeroDetalle({required this.destino});
+  final Destino destino;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: Stack(
         children: [
           WidgetImagenDestino(
             ruta: destino.imagen,
-            altura: 290,
+            altura: 320,
             ancho: double.infinity,
             proporcion: null,
-            radioBorde: 24,
+            radioBorde: 0,
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.05),
+                    Colors.black.withValues(alpha: 0.45),
+                  ],
+                  stops: const [0.45, 0.7, 1.0],
+                ),
+              ),
+            ),
           ),
           Positioned(
-            left: 14,
-            bottom: 14,
+            left: 16,
+            bottom: 16,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xCC26352D),
+                color: Colors.white.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.location_on_outlined,
-                    color: Colors.white,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 5),
+                  const Icon(Icons.location_on, color: Colors.white, size: 16),
+                  const SizedBox(width: 6),
                   Text(
                     destino.municipio,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -169,92 +264,75 @@ class _PantallaDetalleDestinoState extends State<PantallaDetalleDestino> {
           ),
         ],
       ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(4, 20, 4, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              destino.nombre,
-              style: Theme.of(context).textTheme.headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            EtiquetaCategoria(categoria: destino.categoria),
-            _DetalleSeccion(
-              titulo: 'Ubicación',
-              contenido: '${destino.municipio}, ${destino.ubicacion}',
-              icono: Icons.location_on_outlined,
-            ),
-            _DetalleSeccion(
-              titulo: 'Descripción',
-              contenido: destino.descripcion,
-              icono: Icons.info_outline,
-            ),
-            if (destino.historia.trim().isNotEmpty)
-              _DetalleSeccion(
-                titulo: 'Historia e importancia cultural',
-                contenido: destino.historia,
-                icono: Icons.account_balance_outlined,
-              ),
-            if (destino.actividades.isNotEmpty)
-              _DetalleLista(
-                titulo: 'Actividades',
-                elementos: destino.actividades,
-              ),
-            if (destino.recomendaciones.isNotEmpty)
-              _DetalleLista(
-                titulo: 'Recomendaciones para visitantes',
-                elementos: destino.recomendaciones,
-              ),
-            const SizedBox(height: 14),
-            FutureBuilder<List<Resena>>(
-              future: _resenas,
-              builder: (context, snapshot) {
-                final lista = snapshot.data ?? const <Resena>[];
-                final promedio = lista.isEmpty
-                    ? null
-                    : lista.fold<int>(
-                            0,
-                            (suma, item) => suma + item.calificacion,
-                          ) /
-                          lista.length;
-                final mensaje = snapshot.hasError
-                    ? 'No se pudieron consultar las reseñas.'
-                    : snapshot.connectionState != ConnectionState.done
-                    ? 'Cargando opiniones...'
-                    : promedio == null
-                    ? 'Sé la primera persona en compartir su experiencia.'
-                    : '${promedio.toStringAsFixed(1)} de 5 · ${lista.length} opiniones';
-                return Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.rate_review_outlined),
-                    title: const Text('Reseñas de visitantes'),
-                    subtitle: Text(mensaje),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => PantallaResenasDestino(
-                          destino: destino,
-                          repository: widget.resenasRepository,
+    );
+  }
+}
+
+class _TarjetaResenas extends StatelessWidget {
+  const _TarjetaResenas({required this.resenas, required this.onTap});
+  final Future<List<Resena>> resenas;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: FutureBuilder<List<Resena>>(
+            future: resenas,
+            builder: (context, snapshot) {
+              final lista = snapshot.data ?? const <Resena>[];
+              final cargando = snapshot.connectionState != ConnectionState.done;
+              final promedio = lista.isEmpty
+                  ? null
+                  : lista.fold<int>(0, (s, i) => s + i.calificacion) / lista.length;
+              return Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: AppTheme.maiz.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(Icons.star_rounded, color: AppTheme.maiz, size: 28),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          cargando
+                              ? 'Cargando opiniones...'
+                              : promedio == null
+                                  ? 'Sé el primero en opinar'
+                                  : '${promedio.toStringAsFixed(1)} · ${lista.length} ${lista.length == 1 ? 'reseña' : 'reseñas'}',
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                         ),
-                      ),
+                        const SizedBox(height: 3),
+                        Text(
+                          snapshot.hasError
+                              ? 'No se pudieron cargar las reseñas'
+                              : 'Ver y compartir experiencias de visitantes',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colores.onSurfaceVariant),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-            BotonNavegacion(
-              texto: 'Regresar',
-              icono: Icons.arrow_back,
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-          ],
+                  Icon(Icons.chevron_right_rounded, color: colores.onSurfaceVariant),
+                ],
+              );
+            },
+          ),
         ),
       ),
-    ],
-  );
+    );
+  }
 }
 
 class _DetalleSeccion extends StatelessWidget {
@@ -270,44 +348,44 @@ class _DetalleSeccion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
-    return Card(
-      margin: const EdgeInsets.only(top: 14),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: colores.primaryContainer,
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: Icon(icono, color: colores.primary, size: 21),
-            ),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Text(
-                    titulo,
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colores.primaryContainer.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(icono, color: colores.primary, size: 20),
                   ),
-                  const SizedBox(height: 7),
-                  Text(
-                    contenido,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      height: 1.5,
-                      color: colores.onSurfaceVariant,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      titulo,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 14),
+              Text(
+                contenido,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      height: 1.65,
+                      color: colores.onSurfaceVariant,
+                    ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -315,49 +393,81 @@ class _DetalleSeccion extends StatelessWidget {
 }
 
 class _DetalleLista extends StatelessWidget {
-  const _DetalleLista({required this.titulo, required this.elementos});
+  const _DetalleLista({
+    required this.titulo,
+    required this.elementos,
+    required this.icono,
+  });
   final String titulo;
   final List<String> elementos;
+  final IconData icono;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.only(top: 14),
-    child: Padding(
-      padding: const EdgeInsets.all(17),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            titulo,
-            style: Theme.of(context).textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          ...elementos.map(
-            (elemento) => Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Icon(
-                    Icons.check_circle_outline,
-                    size: 18,
-                    color: Theme.of(context).colorScheme.secondary,
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colores.primaryContainer.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(icono, color: colores.primary, size: 20),
                   ),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      elemento,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(height: 1.4),
+                      titulo,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: 16),
+              ...elementos.map(
+                (elemento) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.only(top: 2),
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: colores.secondaryContainer.withValues(alpha: 0.7),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.check_rounded, size: 14, color: colores.secondary),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          elemento,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                height: 1.55,
+                                color: colores.onSurfaceVariant,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

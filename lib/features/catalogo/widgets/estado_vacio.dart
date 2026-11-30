@@ -4,7 +4,7 @@ class EstadoVacio extends StatelessWidget {
   const EstadoVacio({
     super.key,
     required this.mensaje,
-    this.icono = Icons.search_off,
+    this.icono = Icons.search_off_rounded,
     this.titulo,
   });
 
@@ -18,41 +18,41 @@ class EstadoVacio extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 82,
-              height: 82,
-              decoration: BoxDecoration(
-                color: colores.primaryContainer,
-                borderRadius: BorderRadius.circular(28),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: colores.primaryContainer.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: Icon(icono, size: 40, color: colores.primary),
               ),
-              child: Icon(icono, size: 38, color: colores.primary),
-            ),
-            const SizedBox(height: 18),
-            if (titulo != null) ...[
+              const SizedBox(height: 20),
+              if (titulo != null) ...[
+                Text(
+                  titulo!,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                ),
+                const SizedBox(height: 8),
+              ],
               Text(
-                titulo!,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              const SizedBox(height: 7),
-            ],
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 320),
-              child: Text(
                 mensaje,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: colores.onSurfaceVariant,
-                      height: 1.45,
+                      height: 1.55,
                     ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
