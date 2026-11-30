@@ -1,6 +1,6 @@
-# Backend local de Explora Oaxaca
+# Backend de Explora Oaxaca
 
-API REST hecha con FastAPI y MySQL. El archivo `database/schema.sql` crea la base local y carga los destinos iniciales. `alembic/` contiene la configuración para registrar cambios futuros del esquema.
+API REST hecha con FastAPI y MySQL. El archivo `database/schema.sql` crea la base local `explora_oaxaca` y carga los destinos iniciales. Para Railway se usa `database/railway_schema.sql`, que crea las tablas sobre la base que Railway ya administra. `alembic/` contiene la configuración para registrar cambios futuros del esquema.
 
 ## Preparación en Windows
 
@@ -29,6 +29,35 @@ Para registrar la línea base de Alembic en la base ya creada desde Workbench, e
 
 Para proponer una migración después de modificar los modelos, usar `alembic revision --autogenerate -m "descripcion del cambio"` y revisar el archivo generado antes de ejecutar `alembic upgrade head`.
 
+## Despliegue en Railway
+
+La guía completa está en [`../docs/etapa_8_despliegue_railway.md`](../docs/etapa_8_despliegue_railway.md). Resumen:
+
+1. Crear un servicio MySQL en el mismo proyecto de Railway.
+2. Cargar `database/railway_schema.sql` en la base indicada por `MYSQLDATABASE` (normalmente `railway`), usando el usuario `MYSQLUSER`. No se necesita crear otra base ni usar root.
+3. Crear el servicio del backend desde GitHub y configurar **Root Directory** `/backend`.
+4. Configurar las variables del servicio:
+   ```text
+   DATABASE_HOST=${{MySQL.MYSQLHOST}}
+   DATABASE_PORT=${{MySQL.MYSQLPORT}}
+   DATABASE_NAME=${{MySQL.MYSQLDATABASE}}
+   DATABASE_USER=${{MySQL.MYSQLUSER}}
+   DATABASE_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   CORS_ORIGINS=*
+   ```
+   Cambiar `MySQL` por el nombre exacto del servicio de base de datos.
+5. Usar como comandos:
+   ```bash
+   pip install -r requirements.txt
+   python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+   ```
+   El repositorio incluye `Procfile` con el mismo comando de inicio. Si se define un Start Command en Railway, ese tiene prioridad.
+6. Generar el dominio HTTPS y comprobar `https://TU-DOMINIO/api/v1/health` y `https://TU-DOMINIO/docs`.
+
+Si se prefiere crear la base `explora_oaxaca`, se puede ejecutar `schema.sql` como root y configurar `DATABASE_NAME=explora_oaxaca`. Si el usuario no tiene permiso `CREATE DATABASE`, usar `railway_schema.sql`.
+
+No guardar contraseñas ni cadenas de conexión en el repositorio. Las credenciales se configuran únicamente en Railway.
+
 ## Endpoints
 
 | Método | Ruta | Uso |
@@ -45,4 +74,4 @@ Para proponer una migración después de modificar los modelos, usar `alembic re
 
 Los endpoints leen y escriben en MySQL. Si la conexión o el esquema no están disponibles, los endpoints de datos devuelven un error HTTP 503; la documentación `/docs` sigue siendo accesible para facilitar la configuración.
 
-Para configurar una copia del repositorio en otra computadora y coordinar los cambios con Git, consulta [`../docs/etapa_7_instalacion_y_colaboracion.md`](../docs/etapa_7_instalacion_y_colaboracion.md).
+Para configurar una copia del repositorio en otra computadora y coordinar los cambios con Git, consulta [`../docs/etapa_7_instalacion_y_colaboracion.md`](../docs/etapa_7_instalacion_y_colaboracion.md). Para desplegar la API y MySQL en Railway, consulta [`../docs/etapa_8_despliegue_railway.md`](../docs/etapa_8_despliegue_railway.md).

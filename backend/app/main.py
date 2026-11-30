@@ -12,7 +12,7 @@ from app.routers import destinos, resenas
 app = FastAPI(
     title="Explora Oaxaca API",
     description=(
-        "API local para consultar y administrar destinos turísticos de Oaxaca "
+        "API para consultar y administrar destinos turísticos de Oaxaca "
         "y sus reseñas."
     ),
     version="1.0.0",
@@ -40,7 +40,8 @@ def health_check() -> dict[str, str]:
             status_code=503,
             detail=(
                 "La API está activa, pero no puede conectarse a MySQL. "
-                "Revisa backend/.env y confirma que MySQL Server esté iniciado."
+                "Revisa las variables DATABASE_* del servicio y confirma que "
+                "MySQL esté iniciado y disponible."
             ),
         ) from error
     return {"estado": "ok", "base_de_datos": "conectada"}
@@ -53,7 +54,8 @@ def error_de_base_de_datos(_request: Request, _error: SQLAlchemyError):
         content={
             "detail": (
                 "No se pudo completar la operación en MySQL. "
-                "Verifica la conexión local y que el esquema exista."
+                "Verifica la conexión, las variables DATABASE_* y que el "
+                "esquema exista."
             )
         },
     )

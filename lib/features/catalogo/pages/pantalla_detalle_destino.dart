@@ -62,10 +62,14 @@ class _PantallaDetalleDestinoState extends State<PantallaDetalleDestino> {
             builder: (context, ids, _) {
               final esFavorito = ids.contains(widget.destino.id);
               return IconButton(
-                tooltip: esFavorito ? 'Quitar de favoritos' : 'Agregar a favoritos',
+                tooltip: esFavorito
+                    ? 'Quitar de favoritos'
+                    : 'Agregar a favoritos',
                 onPressed: () => store.alternar(widget.destino.id),
                 icon: Icon(
-                  esFavorito ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  esFavorito
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
                   color: esFavorito ? AppTheme.bugambilia : null,
                 ),
               );
@@ -132,10 +136,8 @@ class _PantallaDetalleDestinoState extends State<PantallaDetalleDestino> {
         const SizedBox(height: 14),
         Text(
           destino.nombre,
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
-              ),
+          style: Theme.of(context).textTheme.headlineMedium
+              ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5),
         ),
         const SizedBox(height: 10),
         Row(
@@ -146,9 +148,9 @@ class _PantallaDetalleDestinoState extends State<PantallaDetalleDestino> {
               child: Text(
                 '${destino.municipio}, ${destino.ubicacion}',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colores.onSurfaceVariant,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  color: colores.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],
@@ -180,7 +182,8 @@ class _PantallaDetalleDestinoState extends State<PantallaDetalleDestino> {
         const SizedBox(height: 24),
         Text(
           'Opiniones',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 12),
         _TarjetaResenas(
@@ -194,7 +197,11 @@ class _PantallaDetalleDestinoState extends State<PantallaDetalleDestino> {
                 ),
               ),
             );
-            if (mounted) setState(() => _resenas = widget.resenasRepository.cargarResenas(destino.id));
+            if (mounted) {
+              setState(() {
+                _resenas = widget.resenasRepository.cargarResenas(destino.id);
+              });
+            }
           },
         ),
       ],
@@ -289,7 +296,8 @@ class _TarjetaResenas extends StatelessWidget {
               final cargando = snapshot.connectionState != ConnectionState.done;
               final promedio = lista.isEmpty
                   ? null
-                  : lista.fold<int>(0, (s, i) => s + i.calificacion) / lista.length;
+                  : lista.fold<int>(0, (s, i) => s + i.calificacion) /
+                        lista.length;
               return Row(
                 children: [
                   Container(
@@ -299,7 +307,11 @@ class _TarjetaResenas extends StatelessWidget {
                       color: AppTheme.maiz.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Icon(Icons.star_rounded, color: AppTheme.maiz, size: 28),
+                    child: const Icon(
+                      Icons.star_rounded,
+                      color: AppTheme.maiz,
+                      size: 28,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -310,21 +322,26 @@ class _TarjetaResenas extends StatelessWidget {
                           cargando
                               ? 'Cargando opiniones...'
                               : promedio == null
-                                  ? 'Sé el primero en opinar'
-                                  : '${promedio.toStringAsFixed(1)} · ${lista.length} ${lista.length == 1 ? 'reseña' : 'reseñas'}',
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                              ? 'Sé el primero en opinar'
+                              : '${promedio.toStringAsFixed(1)} · ${lista.length} ${lista.length == 1 ? 'reseña' : 'reseñas'}',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           snapshot.hasError
                               ? 'No se pudieron cargar las reseñas'
                               : 'Ver y compartir experiencias de visitantes',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colores.onSurfaceVariant),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colores.onSurfaceVariant),
                         ),
                       ],
                     ),
                   ),
-                  Icon(Icons.chevron_right_rounded, color: colores.onSurfaceVariant),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: colores.onSurfaceVariant,
+                  ),
                 ],
               );
             },
@@ -371,7 +388,8 @@ class _DetalleSeccion extends StatelessWidget {
                   Expanded(
                     child: Text(
                       titulo,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ),
                 ],
@@ -379,10 +397,8 @@ class _DetalleSeccion extends StatelessWidget {
               const SizedBox(height: 14),
               Text(
                 contenido,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      height: 1.65,
-                      color: colores.onSurfaceVariant,
-                    ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(height: 1.65, color: colores.onSurfaceVariant),
               ),
             ],
           ),
@@ -428,7 +444,8 @@ class _DetalleLista extends StatelessWidget {
                   Expanded(
                     child: Text(
                       titulo,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ),
                 ],
@@ -445,16 +462,23 @@ class _DetalleLista extends StatelessWidget {
                         width: 22,
                         height: 22,
                         decoration: BoxDecoration(
-                          color: colores.secondaryContainer.withValues(alpha: 0.7),
+                          color: colores.secondaryContainer.withValues(
+                            alpha: 0.7,
+                          ),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.check_rounded, size: 14, color: colores.secondary),
+                        child: Icon(
+                          Icons.check_rounded,
+                          size: 14,
+                          color: colores.secondary,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           elemento,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
                                 height: 1.55,
                                 color: colores.onSurfaceVariant,
                               ),
