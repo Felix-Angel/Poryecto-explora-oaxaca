@@ -64,14 +64,16 @@ class ResenasRepository {
     Future<http.Response> Function() enviar,
   ) async {
     try {
-      return await enviar().timeout(const Duration(seconds: 12));
+      return await enviar().timeout(const Duration(seconds: 45));
     } on TimeoutException {
       throw const ApiException(
-        'La API tardó demasiado en responder. Comprueba que FastAPI siga iniciado.',
+        'La API tardó demasiado en responder. En Railway puede estar '
+        'despertando; espera unos segundos e inténtalo de nuevo.',
       );
     } on http.ClientException catch (error) {
       throw ApiException(
-        'No se pudo conectar con ${ApiConfig.baseUrl}. Comprueba la dirección de la API y que FastAPI esté iniciado.',
+        'No se pudo conectar con ${ApiConfig.baseUrl}. Comprueba tu conexión, '
+        'la dirección de la API y que el servicio esté disponible.',
         error,
       );
     }

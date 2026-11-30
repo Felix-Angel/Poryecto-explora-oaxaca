@@ -1,6 +1,6 @@
 # Explora Oaxaca
 
-Aplicación Flutter para explorar destinos turísticos de Oaxaca. El catálogo, la búsqueda, las categorías, el detalle, la administración y las reseñas consultan la API local desarrollada con FastAPI y almacenan la información en MySQL.
+Aplicación Flutter para explorar destinos turísticos de Oaxaca. El catálogo, la búsqueda, las categorías, el detalle, la administración y las reseñas consultan una API desarrollada con FastAPI y almacenan la información en MySQL. La API y la base pueden desplegarse en Railway para que la app no dependa de una computadora encendida.
 
 ## Estructura principal
 
@@ -55,6 +55,35 @@ flutter run --dart-define=API_BASE_URL=http://192.168.1.25:8000
 
 Si Windows solicita permitir Python en redes privadas, autoriza el acceso para poder conectar el teléfono.
 
+## Despliegue en Railway
+
+La guía completa está en [`docs/etapa_8_despliegue_railway.md`](docs/etapa_8_despliegue_railway.md). Resumen:
+
+1. Crear un proyecto en Railway y agregar un servicio **MySQL**.
+2. Cargar `backend/database/railway_schema.sql` en la base que Railway crea (`MYSQLDATABASE`, normalmente `railway`). Para una instalación local se sigue usando `backend/database/schema.sql`.
+3. Agregar el backend desde GitHub con **Root Directory** `/backend`.
+4. Configurar las variables del servicio usando referencias al servicio MySQL:
+   ```text
+   DATABASE_HOST=${{MySQL.MYSQLHOST}}
+   DATABASE_PORT=${{MySQL.MYSQLPORT}}
+   DATABASE_NAME=${{MySQL.MYSQLDATABASE}}
+   DATABASE_USER=${{MySQL.MYSQLUSER}}
+   DATABASE_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   CORS_ORIGINS=*
+   ```
+5. Usar como comandos de Railway:
+   ```bash
+   pip install -r requirements.txt
+   python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+   ```
+6. Generar el dominio público HTTPS y comprobar `/api/v1/health` y `/docs`.
+7. Compilar la app contra ese dominio:
+   ```powershell
+   flutter build apk --release --dart-define=API_BASE_URL=https://TU-DOMINIO
+   ```
+
+No se deben guardar contraseñas ni cadenas de conexión en el repositorio. Las credenciales se configuran únicamente en las variables privadas de Railway.
+
 ## Endpoints usados por Flutter
 
 - `GET /api/v1/destinos` y `GET /api/v1/destinos?buscar=...`
@@ -65,4 +94,4 @@ Si Windows solicita permitir Python en redes privadas, autoriza el acceso para p
 
 La documentación completa de la API está en `backend/README.md`; la documentación interactiva se publica en `/docs` mientras FastAPI está iniciado.
 
-La guía para instalar el proyecto en otra computadora, configurar credenciales locales y compartir cambios mediante Git está en [`docs/etapa_7_instalacion_y_colaboracion.md`](docs/etapa_7_instalacion_y_colaboracion.md).
+La guía para instalar el proyecto en otra computadora, configurar credenciales locales y compartir cambios mediante Git está en [`docs/etapa_7_instalacion_y_colaboracion.md`](docs/etapa_7_instalacion_y_colaboracion.md). La guía de despliegue en Railway está en [`docs/etapa_8_despliegue_railway.md`](docs/etapa_8_despliegue_railway.md).
