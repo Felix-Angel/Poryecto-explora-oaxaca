@@ -64,126 +64,156 @@ class _PantallaCatalogoState extends State<PantallaCatalogo> {
           const SizedBox(width: 8),
         ],
       ),
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const WidgetEncabezadoSeccion(
-                    titulo: 'Descubre Oaxaca',
-                    subtitulo: 'Lugares naturales, históricos y culturales que te van a sorprender.',
-                    icono: Icons.explore_outlined,
+        child: ValueListenableBuilder<Set<String>>(
+          valueListenable: FavoritosStore.instancia.ids,
+          builder: (context, favoritos, _) => FutureBuilder<List<Destino>>(
+            future: _destinos,
+            builder: (context, snapshot) {
+              return CustomScrollView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const WidgetEncabezadoSeccion(
+                            titulo: 'Descubre Oaxaca',
+                            subtitulo: 'Lugares naturales, históricos y culturales que te van a sorprender.',
+                            icono: Icons.explore_outlined,
+                          ),
+                          const SizedBox(height: 20),
+                          CampoBusqueda(
+                            texto: _busqueda,
+                            onChanged: (texto) {
+                              setState(() => _busqueda = texto);
+                              _temporizadorBusqueda?.cancel();
+                              _temporizadorBusqueda = Timer(const Duration(milliseconds: 350), () {
+                                if (!mounted) return;
+                                _cargar();
+                              });
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 20),
-                  CampoBusqueda(
-                    texto: _busqueda,
-                    onChanged: (texto) {
-                      setState(() => _busqueda = texto);
-                      _temporizadorBusqueda?.cancel();
-                      _temporizadorBusqueda = Timer(const Duration(milliseconds: 350), () {
-                        if (!mounted) return;
-                        _cargar();
-                      });
-                    },
+                  ..._sliversContenido(context, snapshot, favoritos, colores),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _sliversContenido(
+    BuildContext context,
+    AsyncSnapshot<List<Destino>> snapshot,
+    Set<String> favoritos,
+    ColorScheme colores,
+  ) {
+    if (snapshot.connectionState != ConnectionState.done) {
+      return const [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: EstadoCarga(mensaje: 'Cargando destinos...'),
+        ),
+      ];
+    }
+    if (snapshot.hasError) {
+      final error = snapshot.error;
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  EstadoVacio(
+                    icono: Icons.cloud_off_outlined,
+                    titulo: 'No se pudieron cargar',
+                    mensaje: error is DestinosCargaException
+                        ? error.mensaje
+                        : 'Comprueba la conexión con la API e intenta nuevamente.',
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _cargar,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('Reintentar'),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: ValueListenableBuilder<Set<String>>(
-                valueListenable: FavoritosStore.instancia.ids,
-                builder: (context, favoritos, _) => FutureBuilder<List<Destino>>(
-                  future: _destinos,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState != ConnectionState.done) {
-                      return const EstadoCarga(mensaje: 'Cargando destinos...');
-                    }
-                    if (snapshot.hasError) {
-                      final error = snapshot.error;
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              EstadoVacio(
-                                icono: Icons.cloud_off_outlined,
-                                titulo: 'No se pudieron cargar',
-                                mensaje: error is DestinosCargaException
-                                    ? error.mensaje
-                                    : 'Comprueba la conexión con la API e intenta nuevamente.',
-                              ),
-                              const SizedBox(height: 8),
-                              OutlinedButton.icon(
-                                onPressed: _cargar,
-                                icon: const Icon(Icons.refresh_rounded),
-                                label: const Text('Reintentar'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-                    final destinos = snapshot.data ?? <Destino>[];
-                    if (destinos.isEmpty) {
-                      return const EstadoVacio(
-                        titulo: 'Sin resultados',
-                        mensaje: 'No encontramos destinos con esa búsqueda. Prueba con otro nombre o municipio.',
-                      );
-                    }
-                    return Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-                          child: Row(
-                            children: [
-                              Text(
-                                '${destinos.length} ${destinos.length == 1 ? 'destino' : 'destinos'}',
-                                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      color: colores.onSurface,
-                                    ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Container(height: 1, color: colores.outlineVariant),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Expanded(
-                          child: ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                            itemCount: destinos.length,
-                            separatorBuilder: (_, _) => const SizedBox(height: 24),
-                            itemBuilder: (context, index) {
-                              final destino = destinos[index];
-                              return TarjetaDestino(
-                                destino: destino,
-                                esFavorito: favoritos.contains(destino.id),
-                                onAlternarFavorito: () => FavoritosStore.instancia.alternar(destino.id),
-                                onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => PantallaDetalleDestino(destino: destino, repository: widget.repository),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
+          ),
+        ),
+      ];
+    }
+    final destinos = snapshot.data ?? <Destino>[];
+    if (destinos.isEmpty) {
+      return const [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: EstadoVacio(
+            titulo: 'Sin resultados',
+            mensaje: 'No encontramos destinos con esa búsqueda. Prueba con otro nombre o municipio.',
+          ),
+        ),
+      ];
+    }
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+          child: Row(
+            children: [
+              Text(
+                '${destinos.length} ${destinos.length == 1 ? 'destino' : 'destinos'}',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: colores.onSurface,
+                    ),
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Expanded(
+                child: Container(height: 1, color: colores.outlineVariant),
+              ),
+            ],
+          ),
         ),
       ),
-    );
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        sliver: SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final destino = destinos[index];
+              return Padding(
+                padding: EdgeInsets.only(bottom: index == destinos.length - 1 ? 0 : 24),
+                child: TarjetaDestino(
+                  destino: destino,
+                  esFavorito: favoritos.contains(destino.id),
+                  onAlternarFavorito: () => FavoritosStore.instancia.alternar(destino.id),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => PantallaDetalleDestino(destino: destino, repository: widget.repository),
+                    ),
+                  ),
+                ),
+              );
+            },
+            childCount: destinos.length,
+          ),
+        ),
+      ),
+    ];
   }
 }
