@@ -14,61 +14,42 @@ class WidgetEncabezadoSeccion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
     final estilos = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.20),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         if (icono != null) ...[
           Container(
-            width: 46,
-            height: 46,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.tertiaryContainer,
-              borderRadius: BorderRadius.circular(15),
+              color: colores.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(
-              icono,
-              color: Theme.of(context).colorScheme.onTertiaryContainer,
-              size: 25,
-            ),
+            child: Icon(icono, color: colores.primary, size: 22),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(height: 16),
         ],
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                titulo,
-                style: estilos.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  height: 1.15,
-                ),
-              ),
-              if (subtitulo != null && subtitulo!.trim().isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  subtitulo!,
-                  style: estilos.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ],
+        Text(
+          titulo,
+          style: estilos.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            height: 1.2,
+            letterSpacing: -0.4,
           ),
         ),
+        if (subtitulo != null && subtitulo!.trim().isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            subtitulo!,
+            style: estilos.bodyMedium?.copyWith(
+              color: colores.onSurfaceVariant,
+              height: 1.55,
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 }

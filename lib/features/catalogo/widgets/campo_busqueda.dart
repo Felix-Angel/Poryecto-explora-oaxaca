@@ -41,18 +41,26 @@ class _CampoBusquedaState extends State<CampoBusqueda> {
   }
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: _controller,
-    onChanged: widget.onChanged,
-    decoration: InputDecoration(
-      hintText: 'Buscar destino',
-      prefixIcon: const Icon(Icons.search),
-      filled: true,
-      fillColor: Theme.of(context).colorScheme.surface,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    return TextField(
+      controller: _controller,
+      onChanged: widget.onChanged,
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: 'Buscar destinos, municipios o experiencias',
+        prefixIcon: Icon(Icons.search_rounded, color: colores.onSurfaceVariant),
+        suffixIcon: widget.texto.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Limpiar búsqueda',
+                onPressed: () {
+                  _controller.clear();
+                  widget.onChanged('');
+                },
+                icon: const Icon(Icons.close_rounded),
+              ),
       ),
-    ),
-  );
+    );
+  }
 }

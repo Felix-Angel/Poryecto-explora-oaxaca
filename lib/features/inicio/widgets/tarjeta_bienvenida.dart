@@ -17,16 +17,18 @@ class TarjetaBienvenida extends StatelessWidget {
     final colores = Theme.of(context).colorScheme;
 
     return Card(
-      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(20),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 27,
-              backgroundColor: colores.primaryContainer,
-              foregroundColor: colores.onPrimaryContainer,
-              child: Icon(icono, size: 30),
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: colores.primaryContainer.withValues(alpha: 0.75),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Icon(icono, color: colores.primary, size: 28),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -36,14 +38,14 @@ class TarjetaBienvenida extends StatelessWidget {
                   Text(
                     titulo,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
                     descripcion,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          height: 1.4,
+                          height: 1.5,
                           color: colores.onSurfaceVariant,
                         ),
                   ),
